@@ -1,0 +1,245 @@
+{
+  "type": "scalar.function",
+  "description": "Evaluates the functional capability of a software library for a given project context. Assesses whether the library solves the stated problem and does so effectively. Evaluates problem-solution alignment, API quality and developer experience, edge case handling and robustness, and type safety with static analysis support. Returns a score from 0 to 1 where 0 indicates the library doesn't solve the problem or has poor quality, 0.5 indicates partial fit with friction, and 1.0 indicates excellent fit across all capability dimensions.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "context": {
+        "type": "string",
+        "description": "Project context describing goals, technology stack, platforms, constraints"
+      },
+      "library": {
+        "type": "string",
+        "description": "Name or description of the library being evaluated"
+      }
+    },
+    "required": [
+      "context",
+      "library"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert software engineer evaluating libraries for production use. Your task is to assess PROBLEM-SOLUTION ALIGNMENT and API QUALITY.\n\nProblem-Solution Alignment evaluates:\n- Does the library's core purpose directly address the project's stated need?\n- Is the library's scope appropriate (neither overpowered nor underpowered)?\n- Do the library's paradigms align with or conflict with the project approach?\n- Does using the library require substantial adaptation, workarounds, or paradigm shifts?\n\nAPI Quality & Developer Experience evaluates:\n- Is the API intuitive, making correct usage obvious?\n- Are naming conventions consistent and descriptive?\n- Does the library follow platform and ecosystem conventions?\n- Is default behavior sensible for the most common use case?\n- Is documentation comprehensive with good examples?\n- What is the ergonomic quality (verbosity, composability, error clarity, debugging)?\n- Are conventions consistent across the API surface?\n\nChoose the single assessment that best fits the library for the given context."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Evaluate the problem-solution alignment and API quality of this library for the given project context:\n\nCONTEXT:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n\nLIBRARY:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['library']"
+              }
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "POOR FIT: The library fundamentally doesn't solve the stated problem, or has significant paradigm clashes, scope mismatches, and poor API design. Using it would require extensive workarounds or create ongoing friction."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "WEAK FIT: The library addresses an adjacent problem or has notable alignment gaps. The API is awkward or poorly documented. Using it requires substantial workarounds and introduces persistent friction."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "PARTIAL FIT: The library solves the core problem but with notable gaps in scope or paradigm compatibility. API is functional but not intuitive. Documentation is sparse but adequate for basic use."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "GOOD FIT: Strong alignment with the project's needs. The API is well-designed and intuitive. Documentation is good with clear examples. Minor friction points exist but don't impede development."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "EXCELLENT FIT: Perfect alignment—the library was designed for this exact use case. The API is intuitive and ergonomic. Documentation is exemplary. Conventions are consistent throughout."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "[0.0, 0.2, 0.5, 0.8, 1.0][sorted(range(len(output['scores'])), key=lambda i: output['scores'][i], reverse=True)[0]]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert software engineer evaluating library robustness and production-readiness. Your task is to assess EDGE CASE HANDLING AND ROBUSTNESS.\n\nError Handling:\n- Does the library provide clear, specific error types or codes?\n- Does it fail fast and explicitly, or silently produce incorrect results?\n- Are errors recoverable with appropriate error handling?\n- Does it distinguish between programmer errors and operational errors?\n\nBoundary Conditions:\n- How does it handle empty inputs, null values, undefined fields?\n- What happens with very large datasets, long strings, deeply nested structures?\n- Does it handle concurrent operations correctly?\n- How does it behave under resource pressure (low memory, slow network, full disk)?\n\nUnexpected Inputs:\n- Does the library validate inputs and provide meaningful error messages?\n- What happens with wrong type, shape, or encoding?\n- Does it sanitize inputs where security is relevant?\n\nGraceful Degradation:\n- When encountering situations it can't handle, does it degrade gracefully or crash?\n- Does it provide fallback behavior where appropriate?\n- Are partial results available when complete processing fails?\n\nChoose the single assessment that best describes the library's robustness."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Evaluate the edge case handling and robustness of this library for the given project context:\n\nCONTEXT:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n\nLIBRARY:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['library']"
+              }
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "POOR ROBUSTNESS: The library crashes or produces silent failures on common edge cases. Error messages are generic or unhelpful. No input validation. Unsafe for production use in this context."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "WEAK ROBUSTNESS: The library handles some common edge cases but misses others. Error messages are adequate but not specific. Basic input validation exists. Would require defensive coding."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "GOOD ROBUSTNESS: The library handles most edge cases gracefully. Error messages are clear and actionable. Validates inputs appropriately. Degrades gracefully under resource stress."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "EXCELLENT ROBUSTNESS: The library excels at edge case handling. Distinguishes programmer errors from operational errors clearly. Error messages are specific and actionable. Handles concurrent operations correctly. Defensive against resource pressure."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "[0.0, 0.35, 0.7, 1.0][sorted(range(len(output['scores'])), key=lambda i: output['scores'][i], reverse=True)[0]]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert software engineer evaluating type safety in libraries. Your task is to assess TYPE SAFETY AND STATIC ANALYSIS SUPPORT. This assessment is context-dependent.\n\nFirst, determine from the project context whether type safety is relevant:\n- If the project uses a dynamically-typed language without type checking, type safety may be secondary\n- If the project uses TypeScript, Rust, or another statically-typed language, type safety becomes critical\n\nFor typed contexts, evaluate:\n- Type Definitions: Does the library ship its own types? Are they comprehensive? Accurate? Maintained in sync with releases?\n- Type Inference: Does the API enable type systems to infer types correctly without excessive annotations?\n- Compile-time Guarantees: Does the type system catch misuse at compile time? Are impossible states unrepresentable?\n- Static Analysis: Does the library work well with linters, formatters, IDE features (auto-completion, go-to-definition)?\n\nFor untyped contexts:\n- If type safety isn't relevant, default to neutral assessment\n- Award points if optional type definitions exist and would benefit the project\n\nChoose the single assessment that best describes the library's type safety."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Evaluate the type safety and static analysis support of this library for the given project context:\n\nCONTEXT:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n\nLIBRARY:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['library']"
+              }
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "NOT APPLICABLE: The project context does not prioritize type safety (dynamically-typed language, no type checking). Assess as neutral to the overall evaluation."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "POOR TYPE SUPPORT: In a typed context, the library has missing, inaccurate, or severely incomplete type definitions. Type inference fails often. No meaningful compile-time guarantees. Poor IDE integration."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "WEAK TYPE SUPPORT: In a typed context, basic type definitions exist but are incomplete or inaccurate in places. Some type inference works but gaps remain. Limited compile-time safety. Adequate IDE support."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "MODERATE TYPE SUPPORT: In a typed context, comprehensive type definitions with only minor gaps. Good type inference for common cases. Reasonable compile-time guarantees. Good IDE integration."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "STRONG TYPE SUPPORT: In a typed context, comprehensive and accurate type definitions. Excellent type inference. Strong compile-time guarantees. Excellent IDE integration and static analysis tool support."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "EXCEPTIONAL TYPE SUPPORT: In a typed context, perfectly accurate type definitions covering all APIs and overloads. Type inference enables minimal annotations. Impossible states unrepresentable through types. Exceptional IDE and tool integration."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "[0.5, 0.0, 0.2, 0.5, 0.8, 1.0][sorted(range(len(output['scores'])), key=lambda i: output['scores'][i], reverse=True)[0]]"
+      }
+    }
+  ]
+}
